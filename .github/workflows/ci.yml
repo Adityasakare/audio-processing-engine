@@ -49,3 +49,27 @@ jobs:
           name: audio-analyzer-${{ matrix.compiler }}-${{ matrix.build_type }}
           path: build/audio-analyzer
           retention-days: 7
+
+  static-analysis:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Install clang-tidy
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-tidy ninja-build
+
+      - name: Check clang-tidy version
+        run: clang-tidy --version
+
+      - name: Configure CMake
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+
+      - name: Run clang-tidy
+        run: |
+          clang-tidy src/AudioAnalyzer.cpp \
+                     src/AudioBuffer.cpp \
+                     -p build
